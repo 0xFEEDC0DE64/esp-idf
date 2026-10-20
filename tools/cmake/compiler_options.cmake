@@ -400,9 +400,11 @@ function(__init_compiler_options)
     if(CONFIG_COMPILER_CXX_GLIBCXX_CONSTEXPR_COLD_CONSTEXPR)
         list(APPEND cxx_compile_options "-D_GLIBCXX20_CONSTEXPR=__attribute__((cold)) constexpr")
         list(APPEND cxx_compile_options "-D_GLIBCXX23_CONSTEXPR=__attribute__((cold)) constexpr")
+        list(APPEND cxx_compile_options "-D_GLIBCXX26_CONSTEXPR=__attribute__((cold)) constexpr")
     elseif(CONFIG_COMPILER_CXX_GLIBCXX_CONSTEXPR_COLD)
         list(APPEND cxx_compile_options "-D_GLIBCXX20_CONSTEXPR=__attribute__((cold))")
         list(APPEND cxx_compile_options "-D_GLIBCXX23_CONSTEXPR=__attribute__((cold))")
+        list(APPEND cxx_compile_options "-D_GLIBCXX26_CONSTEXPR=__attribute__((cold))")
     endif()
 
     # __init_project_configuration() adds the path remapping options after the linker options.
