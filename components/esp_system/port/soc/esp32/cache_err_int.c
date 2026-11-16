@@ -36,8 +36,11 @@ void esp_cache_err_get_panic_info(esp_cache_err_info_t *err_info)
     (void)err_info;
 }
 
+#include "esp_log.h"
 void esp_cache_err_int_init(void)
 {
+    ESP_EARLY_LOGE("cache_err", "DEBUG: skipping esp_cache_err_int_init()"); return; // FIXME: hack!
+
     uint32_t core_id = esp_cpu_get_core_id();
     ESP_INTR_DISABLE(ETS_MEMACCESS_ERR_INUM);
 
@@ -57,6 +60,9 @@ void esp_cache_err_int_init(void)
     // CPU.
 
     if (core_id == PRO_CPU_NUM) {
+        // FIXME: clearing the MMU error flag does not work
+        //DPORT_SET_PERI_REG_MASK(DPORT_PRO_CACHE_CTRL1_REG, DPORT_PRO_CACHE_MMU_IA_CLR);
+        //DPORT_CLEAR_PERI_REG_MASK(DPORT_PRO_CACHE_CTRL1_REG, DPORT_PRO_CACHE_MMU_IA_CLR);
         DPORT_SET_PERI_REG_MASK(DPORT_CACHE_IA_INT_EN_REG,
                                 DPORT_CACHE_IA_INT_PRO_OPPOSITE |
                                 DPORT_CACHE_IA_INT_PRO_DRAM1 |
@@ -65,6 +71,9 @@ void esp_cache_err_int_init(void)
                                 DPORT_CACHE_IA_INT_PRO_IRAM0 |
                                 DPORT_CACHE_IA_INT_PRO_IRAM1);
     } else {
+        // FIXME: clearing the MMU error flag does not work
+        //DPORT_SET_PERI_REG_MASK(DPORT_APP_CACHE_CTRL1_REG, DPORT_APP_CACHE_MMU_IA_CLR);
+        //DPORT_CLEAR_PERI_REG_MASK(DPORT_APP_CACHE_CTRL1_REG, DPORT_APP_CACHE_MMU_IA_CLR);
         DPORT_SET_PERI_REG_MASK(DPORT_CACHE_IA_INT_EN_REG,
                                 DPORT_CACHE_IA_INT_APP_OPPOSITE |
                                 DPORT_CACHE_IA_INT_APP_DRAM1 |

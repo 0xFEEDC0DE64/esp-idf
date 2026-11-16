@@ -903,6 +903,7 @@ static void unpack_load_app(const esp_image_metadata_t *data)
     }
 
     ESP_EARLY_LOGD(TAG, "calling set_cache_and_start_app");
+    ESP_EARLY_LOGW(TAG, "DEBUG: calling set_cache_and_start_app with drom_size=0x%08x, irom_size=0x%08x", drom_size, irom_size);
     set_cache_and_start_app(drom_addr,
                             drom_load_addr,
                             drom_size,
@@ -1134,6 +1135,9 @@ static void set_cache_and_start_app(
     bus_mask = cache_ll_l1_get_bus(1, irom_load_addr_aligned, irom_size);
     cache_ll_l1_enable_bus(1, bus_mask);
 #endif
+
+    ESP_EARLY_LOGW(TAG, "DEBUG: enabled cache 0 bus mask: 0x%08x", cache_ll_l1_get_enabled_bus(0));
+    ESP_EARLY_LOGW(TAG, "DEBUG: enabled cache 1 bus mask: 0x%08x", cache_ll_l1_get_enabled_bus(1));
 
 #if CONFIG_SECURE_ENABLE_TEE
     //----------------------Unpacking and loading the TEE app----------------

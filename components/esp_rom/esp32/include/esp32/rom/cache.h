@@ -65,8 +65,10 @@ void mmu_init(int cpu_no);
   *                   4 : mmu table to be written is out of range
   *                   5 : vaddr is out of range
   */
+#include "esp_log.h"
 static inline __attribute__((always_inline)) unsigned int IRAM_ATTR cache_flash_mmu_set(int cpu_no, int pid, unsigned int vaddr, unsigned int paddr,  int psize, int num)
 {
+    ESP_EARLY_LOGW("cache", "DEBUG: cache_flash_mmu_set(cpu_no=%d, pid=%d, vaddr=0x%08x, paddr=0x%08x, psize=0x%08x, num=%d", cpu_no, pid, vaddr, paddr, psize, num);
     extern unsigned int cache_flash_mmu_set_rom(int cpu_no, int pid, unsigned int vaddr, unsigned int paddr,  int psize, int num);
 
     unsigned int ret;

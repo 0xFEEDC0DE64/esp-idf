@@ -21,6 +21,7 @@
 #include "esp_rom_serial_output.h"
 #include "esp_rom_sys.h"
 #include "esp_rom_caps.h"
+#include "portmacro.h"
 #include "sdkconfig.h"
 #include "soc/soc_caps.h"
 
@@ -278,6 +279,19 @@ void ESP_SYSTEM_IRAM_ATTR call_start_cpu1(void)
     // Clear interrupt matrix for APP CPU core
     core_intr_matrix_clear();
 
+    extern const char huge_buf[];
+    int(*fptr_vaddr1_page1)(void) = (int(*)(void))(huge_buf + 1 * 64 * 1024);
+    int(*fptr_vaddr2_page65)(void) = (int(*)(void))(huge_buf + 65 * 64 * 1024);
+    int(*fptr_vaddr3_page129)(void) = (int(*)(void))(huge_buf + 129 * 64 * 1024);
+
+    ESP_EARLY_LOGW(TAG, "DEBUG: APP CPU will attempt to access flash via vaddr1: %p", fptr_vaddr1_page1);
+    ESP_EARLY_LOGW(TAG, "DEBUG: APP CPU attempting to access flash via vaddr1: %d", fptr_vaddr1_page1());
+    ESP_EARLY_LOGW(TAG, "DEBUG: APP CPU will attempt to access flash via vaddr2: %p", fptr_vaddr2_page65);
+    ESP_EARLY_LOGW(TAG, "DEBUG: APP CPU attempting to access flash via vaddr2: %d", fptr_vaddr2_page65());
+    ESP_EARLY_LOGW(TAG, "DEBUG: APP CPU will attempt to access flash via vaddr3: %p", fptr_vaddr3_page129);
+    ESP_EARLY_LOGW(TAG, "DEBUG: APP CPU attempting to access flash via vaddr3: %d", fptr_vaddr3_page129());
+    ESP_EARLY_LOGW(TAG, "DEBUG: APP CPU confirmed that flash access 'works' at least a little");
+
 #if !CONFIG_APP_BUILD_TYPE_PURE_RAM_APP
     //Take care putting stuff here: if asked, FreeRTOS will happily tell you the scheduler
     //has started, but it isn't active *on this CPU* yet.
@@ -324,6 +338,7 @@ static void start_other_core(void)
     Cache_Flush(1);
     Cache_Read_Enable(1);
 #endif // #if CONFIG_IDF_TARGET_ESP32 && !CONFIG_APP_BUILD_TYPE_PURE_RAM_APP
+    ESP_EARLY_LOGW(TAG, "DEBUG: Cache is now enabled");
 
     esp_cpu_unstall(1);
 
@@ -858,6 +873,19 @@ NOINLINE_ATTR static void system_early_init(const soc_reset_reason_t *rst_reas)
     ESP_EARLY_LOGI(TAG, "GPIO %d and %d are used as console UART I/O pins", console_uart_rx_pin, console_uart_tx_pin);
 #endif // CONFIG_ESP_CONSOLE_UART
 #endif // !CONFIG_IDF_ENV_FPGA
+
+    extern const char huge_buf[];
+    int(*fptr_vaddr1_page1)(void) = (int(*)(void))(huge_buf + 1 * 64 * 1024);
+    int(*fptr_vaddr2_page65)(void) = (int(*)(void))(huge_buf + 65 * 64 * 1024);
+    int(*fptr_vaddr3_page129)(void) = (int(*)(void))(huge_buf + 129 * 64 * 1024);
+
+    ESP_EARLY_LOGW(TAG, "DEBUG: PRO CPU will attempt to access flash via vaddr1: %p", fptr_vaddr1_page1);
+    ESP_EARLY_LOGW(TAG, "DEBUG: PRO CPU attempting to access flash via vaddr1: %d", fptr_vaddr1_page1());
+    ESP_EARLY_LOGW(TAG, "DEBUG: PRO CPU will attempt to access flash via vaddr2: %p", fptr_vaddr2_page65);
+    ESP_EARLY_LOGW(TAG, "DEBUG: PRO CPU attempting to access flash via vaddr2: %d", fptr_vaddr2_page65());
+    ESP_EARLY_LOGW(TAG, "DEBUG: PRO CPU will attempt to access flash via vaddr3: %p", fptr_vaddr3_page129);
+    ESP_EARLY_LOGW(TAG, "DEBUG: PRO CPU attempting to access flash via vaddr3: %d", fptr_vaddr3_page129());
+    ESP_EARLY_LOGW(TAG, "DEBUG: PRO CPU confirmed that flash access 'works' at least a little");
 
 #if !CONFIG_APP_BUILD_TYPE_PURE_RAM_APP
     esp_cache_err_int_init();

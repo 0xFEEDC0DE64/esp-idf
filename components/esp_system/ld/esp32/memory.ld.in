@@ -57,7 +57,7 @@ MEMORY
 #ifdef CONFIG_APP_BUILD_USE_FLASH_SECTIONS
   /* Even though the segment name is iram, it is actually mapped to flash
   */
-  iram0_2_seg (RX) :                 org = 0x400D0020, len = 0x330000-0x20
+  iram0_2_seg (RX) :                 org = 0x400D0020, len = 0xb30000-0x20
 
   /*
     (0x20 offset above is a convenience for the app binary image generation.
